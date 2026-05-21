@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏮 漢文化小達人互動評估遊戲 🏮</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #fdf6e2;
+            background-image: radial-gradient(#f3e5ab 1px, transparent 0), radial-gradient(#f3e5ab 1px, #fdf6e2 1px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+        .title-font {
+            font-family: 'ZCOOL KuaiLe', cursive;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(139, 92, 26, 0.2), 0 8px 10px -6px rgba(139, 92, 26, 0.2);
+        }
+        .btn-bounce:active {
+            transform: scale(0.95);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 overflow-x-hidden">
+
+    <!-- 背景裝飾燈籠 -->
+    <div class="fixed top-2 left-4 md:left-10 w-12 md:w-16 float-animation z-0 opacity-80 pointer-events-none">
+        <svg viewBox="0 0 100 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="45" y="0" width="10" height="20" fill="#D97706"/>
+            <ellipse cx="50" cy="65" rx="35" ry="45" fill="#DC2626"/>
+            <rect x="25" y="60" width="50" height="10" fill="#FBBF24"/>
+            <rect x="48" y="110" width="4" height="40" fill="#DC2626"/>
+            <circle cx="50" cy="110" r="8" fill="#FBBF24"/>
+        </svg>
+    </div>
+    <div class="fixed top-2 right-4 md:right-10 w-12 md:w-16 float-animation z-0 opacity-80 pointer-events-none" style="animation-delay: 1s;">
+        <svg viewBox="0 0 100 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="45" y="0" width="10" height="20" fill="#D97706"/>
+            <ellipse cx="50" cy="65" rx="35" ry="45" fill="#DC2626"/>
+            <rect x="25" y="60" width="50" height="10" fill="#FBBF24"/>
+            <rect x="48" y="110" width="4" height="40" fill="#DC2626"/>
+            <circle cx="50" cy="110" r="8" fill="#FBBF24"/>
+        </svg>
+    </div>
+
+    <!-- 頂部控制欄（音量開關，始終保持在右上角，除了證書頁） -->
+    <div id="top-bar" class="fixed top-4 right-4 z-50 hidden">
+        <button id="tts-toggle" class="bg-amber-100 hover:bg-amber-200 text-amber-800 border-2 border-amber-600 px-4 py-2 rounded-full font-bold flex items-center gap-2 shadow-md transition-all duration-300">
+            <span id="speaker-icon">🔊</span>
+            <span id="tts-status">朗讀：開</span>
+        </button>
+    </div>
+
+    <!-- 遊戲主要容器 -->
+    <main class="w-full max-w-2xl bg-white rounded-3xl border-4 border-amber-600 p-6 md:p-8 card-shadow relative z-10 transition-all duration-500">
+        
+        <!-- ================= 1. 首頁/登入頁面 ================= -->
+        <section id="start-screen" class="text-center py-6">
+            <h1 class="title-font text-4xl md:text-5xl text-red-600 font-extrabold mb-2 tracking-wider">
+                🏮 漢文化小達人 🏮
+            </h1>
+            <p class="text-amber-800 font-bold text-lg md:text-xl mb-6">生活常識大挑戰</p>
+            
+            <!-- 插畫圖示 -->
+            <div class="w-48 h-48 mx-auto mb-6 bg-amber-50 rounded-full flex items-center justify-center border-4 border-amber-200">
+                <svg viewBox="0 0 200 200" class="w-40 h-40">
+                    <!-- 中式古建築屋頂 -->
+                    <path d="M20 120 C 50 80, 150 80, 180 120" stroke="#DC2626" stroke-width="12" stroke-linecap="round" fill="none"/>
+                    <path d="M40 110 L160 110 L150 150 L50 150 Z" fill="#F59E0B"/>
+                    <rect x="75" y="150" width="50" height="30" fill="#B45309"/>
+                    <!-- 雲朵 -->
+                    <path d="M30 60 Q 45 45, 60 60 Q 75 45, 90 60 L 30 60" fill="#E5E7EB" opacity="0.8"/>
+                    <path d="M110 50 Q 125 35, 140 50 Q 155 35, 170 50 L 110 50" fill="#E5E7EB" opacity="0.8"/>
+                </svg>
+            </div>
+
+            <div class="bg-amber-50 p-6 rounded-2xl border-2 border-amber-200 mb-8 max-w-md mx-auto">
+                <label for="player-name" class="block text-amber-950 font-bold text-lg mb-3">
+                    輸入你的名字，準備拿證書囉！
+                </label>
+                <input type="text" id="player-name" placeholder="例如：小明" 
+                    class="w-full px-4 py-3 rounded-xl border-2 border-amber-400 focus:outline-none focus:border-red-500 text-center text-lg font-bold text-amber-900 placeholder-amber-300">
+            </div>
+
+            <button id="start-btn" class="btn-bounce bg-red-600 hover:bg-red-700 text-white font-black text-2xl px-12 py-4 rounded-2xl shadow-lg border-b-8 border-red-800 hover:border-red-900 transition-all duration-150 tracking-widest">
+                開始挑戰！ 🚀
+            </button>
+        </section>
+
+
+        <!-- ================= 2. 遊戲答題頁面 ================= -->
+        <section id="game-screen" class="hidden">
+            <!-- 進度條 -->
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-amber-800 font-bold text-sm md:text-base">
+                    題目：<span id="current-question-num" class="text-red-600 text-xl">1</span> / 10
+                </span>
+                <span class="text-amber-800 font-bold text-sm md:text-base bg-amber-100 px-3 py-1 rounded-full">
+                    得分：<span id="current-score" class="text-green-600">0</span> 分
+                </span>
+            </div>
+            
+            <div class="w-full bg-gray-200 rounded-full h-3.5 mb-6">
+                <div id="progress-bar" class="bg-red-600 h-3.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+
+            <!-- 題目類型標籤 (衣/食/住/行) -->
+            <div id="question-category" class="inline-block bg-red-100 text-red-800 font-black text-sm px-4 py-1.5 rounded-full mb-4 border border-red-300 tracking-wider">
+                👚 衣的常識
+            </div>
+
+            <!-- 題目內容 -->
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold text-amber-950 mb-6 leading-relaxed">
+                載入中...
+            </h2>
+
+            <!-- 題目插圖區域 -->
+            <div id="question-illustration" class="w-full h-44 bg-amber-50 rounded-2xl border-2 border-amber-100 flex items-center justify-center mb-6 overflow-hidden">
+                <!-- SVG 會由 JS 動態替換 -->
+            </div>
+
+            <!-- 選項按鈕組 -->
+            <div class="grid grid-cols-1 gap-4 mb-6">
+                <button onclick="selectOption('A')" id="option-A" class="btn-bounce w-full bg-white hover:bg-amber-50 text-amber-900 border-3 border-amber-200 hover:border-amber-400 p-4 rounded-2xl text-left font-bold text-lg flex items-center gap-4 transition-all duration-200 shadow-sm">
+                    <span class="bg-amber-100 text-amber-800 w-10 h-10 rounded-full flex items-center justify-center font-black flex-shrink-0 border-2 border-amber-300">A</span>
+                    <span id="text-option-A" class="flex-grow">選項 A</span>
+                </button>
+                <button onclick="selectOption('B')" id="option-B" class="btn-bounce w-full bg-white hover:bg-amber-50 text-amber-900 border-3 border-amber-200 hover:border-amber-400 p-4 rounded-2xl text-left font-bold text-lg flex items-center gap-4 transition-all duration-200 shadow-sm">
+                    <span class="bg-amber-100 text-amber-800 w-10 h-10 rounded-full flex items-center justify-center font-black flex-shrink-0 border-2 border-amber-300">B</span>
+                    <span id="text-option-B" class="flex-grow">選項 B</span>
+                </button>
+            </div>
+
+            <!-- 答題解析與反饋區 (預設隱藏) -->
+            <div id="feedback-area" class="hidden p-4 rounded-2xl mb-6 text-center animate-bounce-short">
+                <div id="feedback-icon" class="text-4xl mb-2">🎉</div>
+                <div id="feedback-title" class="font-black text-xl mb-1">答對了！</div>
+                <div id="feedback-desc" class="text-sm md:text-base font-bold text-amber-900">補充小常識說明</div>
+            </div>
+
+            <!-- 下一題按鈕 -->
+            <button id="next-btn" class="hidden w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xl py-4 rounded-2xl shadow-md border-b-4 border-amber-800 hover:border-amber-900 transition-all duration-150">
+                下一題 ➔
+            </button>
+        </section>
+
+
+        <!-- ================= 3. 結算/證書頁面 ================= -->
+        <section id="cert-screen" class="hidden text-center py-2">
+            <h2 class="title-font text-3xl text-amber-900 font-extrabold mb-4">🎉 挑戰完成 🎉</h2>
+            <p class="text-amber-700 font-bold mb-4">
+                恭喜 <span id="display-name" class="text-red-600 text-xl font-black underline">小朋友</span>！你順利完成了所有挑戰！
+            </p>
+
+            <!-- 實體證書卡片 (可供列印/截圖) -->
+            <div id="certificate" class="bg-orange-50 border-8 border-double border-amber-700 p-6 md:p-8 rounded-2xl shadow-xl max-w-lg mx-auto relative overflow-hidden my-6">
+                <!-- 復古邊框花紋 -->
+                <div class="absolute inset-2 border border-amber-800 opacity-20 pointer-events-none"></div>
+                
+                <!-- 浮水印底飾 -->
+                <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
+                    <svg viewBox="0 0 100 100" class="w-64 h-64">
+                        <circle cx="50" cy="50" r="40" fill="currentColor"/>
+                    </svg>
+                </div>
+
+                <!-- 證書徽章 -->
+                <div class="relative z-10 flex justify-center mb-4">
+                    <div id="cert-badge" class="w-24 h-24 flex items-center justify-center rounded-full bg-yellow-400 border-4 border-yellow-200 shadow-md">
+                        <!-- 金銀銅章 SVG 將由 JS 生成 -->
+                    </div>
+                </div>
+
+                <h3 class="relative z-10 title-font text-3xl text-red-700 font-extrabold tracking-widest mb-1">
+                    漢文化小達人
+                </h3>
+                <p class="relative z-10 text-xs text-amber-800 font-bold tracking-widest mb-4">HONORARY CERTIFICATE</p>
+                
+                <p class="relative z-10 text-lg text-amber-950 font-bold mb-2">
+                    茲證明 <span id="cert-player-name" class="text-xl text-red-600 font-black border-b-2 border-red-600 px-4">小明</span> 同學
+                </p>
+                
+                <p class="relative z-10 text-amber-900 font-bold leading-relaxed mb-6 max-w-sm mx-auto text-sm md:text-base">
+                    在「衣食住行」生活常識挑戰中，答對了 <span id="cert-correct-count" class="text-red-600 font-black text-xl">10</span> 題！榮獲：
+                </p>
+
+                <!-- 稱號與等級 -->
+                <div class="relative z-10 inline-block bg-red-600 text-white font-extrabold text-xl md:text-2xl px-6 py-2 rounded-full shadow-md border-2 border-yellow-300 mb-6">
+                    🏆 <span id="cert-rank-title">漢文化小狀元</span> (<span id="cert-level">金獎</span>)
+                </div>
+
+                <!-- 證書蓋章與日期 -->
+                <div class="relative z-10 flex justify-between items-end text-left mt-4 px-4 text-xs text-amber-900 font-bold">
+                    <div>
+                        <p>評估單位：中華文化傳承小組</p>
+                        <p>日期：<span id="cert-date">2026 年 5 月 21 日</span></p>
+                    </div>
+                    <!-- 紅色印章 -->
+                    <div class="w-16 h-16 border-2 border-red-600 rounded-full flex items-center justify-center text-red-600 font-black text-[10px] transform -rotate-12 opacity-80 border-dashed">
+                        <div class="text-center">
+                            <div>文化推廣</div>
+                            <div class="border-t border-b border-red-600 py-0.5">學習印章</div>
+                            <div>評估通過</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 控制按鈕 -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center mt-6">
+                <button onclick="printCertificate()" class="btn-bounce bg-green-600 hover:bg-green-700 text-white font-black text-lg px-6 py-3 rounded-xl shadow-md transition-all">
+                    🖨️ 列印 / 儲存證書
+                </button>
+                <button onclick="restartGame()" class="btn-bounce bg-red-600 hover:bg-red-700 text-white font-black text-lg px-6 py-3 rounded-xl shadow-md transition-all">
+                    🔄 再玩一次
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="mt-6 text-center text-xs text-amber-800 font-bold relative z-10">
+        🏮 讓傳統文化融入生活，從小做起 🏮
+    </footer>
+
+    <!-- ==========================================
+         JavaScript 邏輯與資料
+         ========================================== -->
+    <script>
+        // 題目資料庫 (極簡、直觀，針對小學生)
+        const questions = [
+            // --- 衣 ---
+            {
+                category: "👚 衣的常識",
+                text: "在正式場合，漢族女性常穿的傳統修身長裙叫什麼？",
+                options: {
+                    A: "旗袍",
+                    B: "泳衣"
+                },
+                correct: "A",
+                desc: "旗袍是漢族女性非常優美精緻的傳統服飾喔！",
+                illustration: `
+                    <svg viewBox="0 0 200 200" class="w-40 h-40">
+                        <!-- 旗袍簡單剪影 -->
+                        <path d="M70 40 Q100 35, 130 40 L135 70 Q110 75, 125 100 L115 180 L85 180 L75 100 Q90 75, 65 70 Z" fill="#DC2626"/>
+                        <!-- 盤扣裝飾 -->
+                        <circle cx="100" cy="60" r="3" fill="#FBBF24"/>
+                        <path d="M90 60 L110 60" stroke="#FBBF24" stroke-width="2"/>
+                        <circle cx="100" cy="75" r="3" fill="#FBBF24"/>
+                        <path d="M90 75 L110 75" stroke="#FBBF24" stroke-width="2"/>
+                        <path d="M100 100 L100 180" stroke="#B91C1C" stroke-width="1"/>
+                        <!-- 衣領花邊 -->
+                        <path d="M85 45 Q100 50, 115 45" stroke="#FBBF24" stroke-width="3" fill="none"/>
+                    </svg>
+                `
+            },
+            {
+                category: "👚 衣的常識",
+                text: "慶祝傳統節日（如過年）時，大家最喜歡穿什麼顏色的衣服表示吉祥？",
+                options: {
+                    A: "黑色",
+                    B: "大紅色"
+                },
+                correct: "B",
+                desc: "紅色在漢族文化中象徵喜慶、好運和福氣！",
+                illustration: `
+                    <svg viewBox="0 0 200 200" class="w-40 h-40">
+                        <!-- 紅色衣服 -->
+                        <rect x="50" y="50" width="100" height="100" rx="10" fill="#DC2626"/>
+                        <path d="M30 60 L50 50 L50 90 L30 80 Z" fill="#B91C1C"/>
+                        <path d="M170 60 L150 50 L150 90 L170 80 Z" fill="#B91C1C"/>
+                        <!-- 福字 -->
+                        <rect x="80" y="80" width="40" height="40" fill="#FBBF24" transform="rotate(45 100 100)"/>
+                        <text x="100" y="105" font-size="16" fill="#DC2626" font-weight="bold" text-anchor="middle">福</text>
+                    </svg>
+                `
+            },
+            // --- 食 ---
+            {
+                category: "🍚 食的常識",
+                text: "漢族人吃飯時，最常用的傳統工具是什麼？",
+                options: {
+                    A: "刀叉",
+                    B: "筷子"
+                },
+                correct: "B",
+                desc: "筷子有兩千多年的歷史了，要拿得好需要多多練習呢！",
+                illustration: `
+                    <svg viewBox="0 0 200 200" class="w-40 h-40">
+                        <!-- 碗 -->
+                        <path d="M40 90 C40 140, 160 140, 160 90 Z" fill="#3B82F6"/>
+                        <rect x="80" y="130" width="40" height="10" fill="#1D4ED8"/>
+                        <!-- 麵條/白飯裝飾 -->
+                        <path d="M45 90 Q100 70, 155 90 Z" fill="#F9FAFB"/>
+                        <!-- 筷子 -->
+                        <line x1="50" y1="40" x2="150" y2="120" stroke="#D97706" stroke-width="6" stroke-linecap="round"/>
+                        <line x1="65" y1="30" x2="155" y2="110" stroke="#D97706" stroke-width="6" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                category: "🍚 食的常識",
+                text: "哪一種是我們在生活中每天最常吃的主要食物（主食）？",
+                options: {
+                    A: "米飯或麵條",
+                    B: "薯條或漢堡"
+                },
+                correct: "A",
+                desc: "漢族傳統農業發達，南方人愛吃米飯，北方人愛吃麵食！",
+                illustration: `
+                    <svg viewBox="0 0 200 200" class="w-40 h-40">
+                        <!-- 一碗香噴噴的白米飯 -->
+                        <path d="M50 110 C50 160, 150 160, 150 110 Z" fill="#F59E0B"/>
+                        <!-- 白米飯隆起 -->
+                        <circle cx="100" cy="100" r="45" fill="#FFFFFF"/>
+                        <circle cx="75" cy="105" r="30" fill="#FFFFFF"/>
+                        <circle cx="125" cy="105" r="30" fill="#FFFFFF"/>
+                        <!-- 熱氣 -->
+                        <path d="M80 50 Q85 40, 80 30" stroke="#9CA3AF" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M100 45 Q105 35, 100 25" stroke="#9CA3AF" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M120 50 Q125 40, 120 30" stroke="#9CA3AF" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                category: "🍚 食的常識",
+                text: "在端午節看划龍舟時，大家最喜歡吃什麼傳統食物？",
+                options: {
+                    A: "粽子",
+                    B: "冰淇淋"
+                },
+                correct: "A",
+                desc: "端午節吃香噴噴、用竹葉包著糯米的粽子，是用來紀念屈原的哦！",
+                illustration: `
+                    <svg viewBox="0 0 200 200" class="w-40 h-40">
+                        <!-- 粽子 (三角形) -->
+                        <polygon points="100,40 40,140 160,140" fill="#10B981" stroke="#047857" stroke-width="4"/>
+                        <!-- 綁線 -->
+                        <path d="M70 90 Q100 110, 130 90" stroke="#FBBF24" stroke-width="3" fill="none"/>
+                        <path d="M80 110 Q100 125, 120 110" stroke="#FBBF24" stroke-width="3" fill="none"/>
+                        <line x1="100" y1="40" x2="100" y2="140" stroke="#047857" stroke-width="2" stroke-dasharray="4"/>
+                    </svg>
+                `
+            },
+            {
+                category: "🍚 食的常識",
+                text: "當有客人來家裡拜訪時，我們通常會泡什麼傳統飲品來招待他們？",
+                options: {
+                    A: "汽水",
+                    B: "熱茶"
+                },
+                correct: "B",
+                desc: "以茶待客是漢族的傳統禮儀，代表對客人的熱情與尊重！",
+                illustration: `
+                    <svg viewBox="0 0 200 200" class="w-40 h-40">
+                        <!-- 茶壺 -->
+                        <path d="M60 130 C60 80, 140 80, 140 130 Z" fill="#78350F"/>
+                        <!-- 蓋子 -->
+                        <ellipse cx="100" cy="80" rx="30" ry="10" fill="#451A03"/>
+                        <circle cx="100" cy="70" r="8" fill="#FBBF24"/>
+                        <!-- 壺嘴 -->
+                        <path d="M60 110 Q30 90, 20 100 L25 115 Q35 105, 60 118 Z" fill="#451A03"/>
+                        <!-- 把手 -->
+                        <path d="M140 100 Q180 100, 160 135 Q145 130, 140 125" fill="#451A03"/>
+                        <!-- 茶杯 -->
+                        <path d="M140 150 L170 150 L165 170 L145 170 Z" fill="#78350F"/>
+                        <ellipse cx="155" cy="150" rx="15" ry="4" fill="#FBBF24"/>
+                    </svg>
+                `
+            },
+            // --- 住 ---
+            {
+                category: "🏡 住的常識",
+                text: "北京有一種傳統大房子，四面有屋子，中間有一個空曠的院子，叫什麼？",
+                options: {
+                    A: "四合院",
+                    B: "帳篷"
+                },
+                correct: "A",
+                desc: "四合院是四面房屋合圍在一個院子，大家庭住在一起熱熱鬧鬧！",
+                illustration: `
+                    <svg viewBox="0 0 200 200" class="w-40 h-40">
+                        <!-- 頂部與兩側簡化屋頂 -->
+                        <rect x="30" y="40" width="140" height="20" fill="#4B5563" rx="5"/>
+                        <rect x="25" y="60" width="30" height="80" fill="#9CA3AF"/>
+                        <rect x="145" y="60" width="30" height="80" fill="#9CA3AF"/>
+                        <rect x="55" y="130" width="90" height="20" fill="#4B5563"/>
+                        <!-- 中間院子 -->
+                        <rect x="65" y="70" width="70" height="50" fill="#10B981" opacity="0.3"/>
+                        <!-- 小樹 -->
+                        <circle cx="100" cy="95" r="12" fill="#047857"/>
+                        <rect x="98" y="105" width="4" height="10" fill="#78350F"/>
+                    </svg>
+                `
+            },
+            {
+                category: "🏡 住的常識",
+                text: "過年時，我們貼在門口左右兩邊、寫上吉祥話的紅色紙條叫什麼？",
+                options: {
+                    A: "春聯",
+                    B: "圖畫紙"
+                },
+                correct: "A",
+                desc: "春聯紅底黑字或金字，寫滿吉祥話，代表對新一年的美好希望！",
+                illustration: `
+                    <svg viewBox="0 0 200 200" class="w-40 h-40">
+                        <!-- 大門 -->
+                        <rect x="60" y="40" width="80" height="130" fill="#78350F" stroke="#451A03" stroke-width="4"/>
+                        <circle cx="85" cy="105" r="6" fill="#FBBF24"/>
+                        <circle cx="115" cy="105" r="6" fill="#FBBF24"/>
+                        <!-- 左右春聯 -->
+                        <rect x="35" y="40" width="18" height="110" fill="#DC2626"/>
+                        <rect x="147" y="40" width="18" height="110" fill="#DC2626"/>
+                        <!-- 春聯簡化字 -->
+                        <line x1="44" y1="50" x2="44" y2="140" stroke="#FBBF24" stroke-width="3" stroke-dasharray="5 10"/>
+                        <line x1="156" y1="50" x2="156" y2="140" stroke="#FBBF24" stroke-width="3" stroke-dasharray="5 10"/>
+                    </svg>
+                `
+            },
+            // --- 行與節 ---
+            {
+                category: "🎑 傳統節日",
+                text: "八月十五中秋節時，除了賞月，大家還會一起吃什麼傳統甜點？",
+                options: {
+                    A: "月餅",
+                    B: "爆米花"
+                },
+                correct: "A",
+                desc: "月餅圓圓的，像天上的滿月一樣，代表「全家團圓」！",
+                illustration: `
+                    <svg viewBox="0 0 200 200" class="w-40 h-40">
+                        <!-- 月亮 -->
+                        <circle cx="150" cy="50" r="25" fill="#FEF08A"/>
+                        <!-- 月餅 -->
+                        <circle cx="90" cy="110" r="45" fill="#D97706" stroke="#92400E" stroke-width="4"/>
+                        <!-- 月餅花紋 -->
+                        <circle cx="90" cy="110" r="30" fill="none" stroke="#FBBF24" stroke-width="3"/>
+                        <path d="M90 70 L90 150" stroke="#FBBF24" stroke-width="3"/>
+                        <path d="M50 110 L130 110" stroke="#FBBF24" stroke-width="3"/>
+                        <path d="M62 82 L118 138" stroke="#FBBF24" stroke-width="3"/>
+                        <path d="M62 138 L118 82" stroke="#FBBF24" stroke-width="3"/>
+                    </svg>
+                `
+            },
+            {
+                category: "🎑 傳統節日",
+                text: "過年時，長輩會把壓歲錢（零用錢）放進什麼顏色的袋子送給小朋友？",
+                options: {
+                    A: "藍色袋子",
+                    B: "紅包袋（利是）"
+                },
+                correct: "B",
+                desc: "紅包袋代表大吉大利，壓歲錢更是長輩對小朋友歲歲平安的美好祝願！",
+                illustration: `
+                    <svg viewBox="0 0 200 200" class="w-40 h-40">
+                        <!-- 紅包袋 -->
+                        <rect x="60" y="40" width="80" height="120" rx="8" fill="#DC2626" stroke="#B91C1C" stroke-width="2"/>
+                        <!-- 紅包折蓋 -->
+                        <path d="M60 40 Q100 70, 140 40" fill="#B91C1C"/>
+                        <!-- 金黃色吉字 -->
+                        <circle cx="100" cy="100" r="22" fill="none" stroke="#FBBF24" stroke-width="3"/>
+                        <text x="100" y="108" font-size="20" fill="#FBBF24" font-weight="extrabold" text-anchor="middle">吉</text>
+                    </svg>
+                `
+            }
+        ];
+
+        // 狀態變數
+        let currentIdx = 0;
+        let score = 0;
+        let playerName = "";
+        let ttsEnabled = true;
+        let selected = false; // 防止重複點擊答案
+
+        // DOM 元素
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const certScreen = document.getElementById('cert-screen');
+        const topBar = document.getElementById('top-bar');
+
+        const playerNameInput = document.getElementById('player-name');
+        const startBtn = document.getElementById('start-btn');
+
+        const currentQuestionNum = document.getElementById('current-question-num');
+        const currentScore = document.getElementById('current-score');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCategory = document.getElementById('question-category');
+        const questionText = document.getElementById('question-text');
+        const questionIllustration = document.getElementById('question-illustration');
+        const optionA = document.getElementById('option-A');
+        const optionB = document.getElementById('option-B');
+        const textOptionA = document.getElementById('text-option-A');
+        const textOptionB = document.getElementById('text-option-B');
+
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackDesc = document.getElementById('feedback-desc');
+        const nextBtn = document.getElementById('next-btn');
+
+        const ttsToggle = document.getElementById('tts-toggle');
+        const ttsStatus = document.getElementById('tts-status');
+        const speakerIcon = document.getElementById('speaker-icon');
+
+        // 證書元素
+        const certPlayerName = document.getElementById('cert-player-name');
+        const displayName = document.getElementById('display-name');
+        const certCorrectCount = document.getElementById('cert-correct-count');
+        const certRankTitle = document.getElementById('cert-rank-title');
+        const certLevel = document.getElementById('cert-level');
+        const certBadge = document.getElementById('cert-badge');
+        const certDate = document.getElementById('cert-date');
+
+        // 音訊朗讀控制
+        ttsToggle.addEventListener('click', () => {
+            ttsEnabled = !ttsEnabled;
+            if (ttsEnabled) {
+                ttsStatus.textContent = "朗讀：開";
+                speakerIcon.textContent = "🔊";
+                ttsToggle.classList.remove('bg-gray-200', 'text-gray-500', 'border-gray-400');
+                ttsToggle.classList.add('bg-amber-100', 'text-amber-800', 'border-amber-600');
+                // 立即讀取當前題目
+                speakCurrentQuestion();
+            } else {
+                ttsStatus.textContent = "朗讀：關";
+                speakerIcon.textContent = "🔇";
+                ttsToggle.classList.add('bg-gray-200', 'text-gray-500', 'border-gray-400');
+                ttsToggle.classList.remove('bg-amber-100', 'text-amber-800', 'border-amber-600');
+                window.speechSynthesis.cancel();
+            }
+        });
+
+        // 開始遊戲
+        startBtn.addEventListener('click', () => {
+            const val = playerNameInput.value.trim();
+            playerName = val ? val : "卓越的小朋友";
+            
+            // 切換畫面
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            topBar.classList.remove('hidden'); // 顯示語音朗讀開關
+
+            currentIdx = 0;
+            score = 0;
+            loadQuestion();
+        });
+
+        // 載入題目
+        function loadQuestion() {
+            selected = false;
+            
+            // 隱藏反饋、下一題
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            // 還原選項樣式
+            resetOptionStyles(optionA);
+            resetOptionStyles(optionB);
+
+            // 更新題目資訊
+            const q = questions[currentIdx];
+            currentQuestionNum.textContent = currentIdx + 1;
+            currentScore.textContent = score;
+            progressBar.style.width = `${(currentIdx + 1) * 10}%`;
+
+            questionCategory.textContent = q.category;
+            questionText.textContent = q.text;
+            questionIllustration.innerHTML = q.illustration;
+
+            textOptionA.textContent = q.options.A;
+            textOptionB.textContent = q.options.B;
+
+            // 朗讀題目與選項
+            speakCurrentQuestion();
+        }
+
+        // 重置選項按鈕為初始狀態
+        function resetOptionStyles(btn) {
+            btn.disabled = false;
+            btn.classList.remove('bg-green-100', 'border-green-500', 'text-green-900');
+            btn.classList.remove('bg-red-100', 'border-red-400', 'text-red-900');
+            btn.classList.add('bg-white', 'border-amber-200', 'text-amber-900', 'hover:bg-amber-50');
+            btn.querySelector('span').classList.remove('bg-green-500', 'text-white', 'border-green-600');
+            btn.querySelector('span').classList.remove('bg-red-500', 'text-white', 'border-red-600');
+            btn.querySelector('span').classList.add('bg-amber-100', 'text-amber-800', 'border-amber-300');
+        }
+
+        // 點選答案
+        function selectOption(choice) {
+            if (selected) return; // 防止重複選擇
+            selected = true;
+
+            // 停止當前語音
+            window.speechSynthesis.cancel();
+
+            const q = questions[currentIdx];
+            const isCorrect = (choice === q.correct);
+
+            // 禁用按鈕
+            optionA.disabled = true;
+            optionB.disabled = true;
+
+            const selectedBtn = choice === 'A' ? optionA : optionB;
+            const otherBtn = choice === 'A' ? optionB : optionA;
+
+            if (isCorrect) {
+                score++;
+                currentScore.textContent = score;
+                
+                // 選對樣式
+                applyCorrectStyle(selectedBtn);
+                
+                // 播放對的提示聲
+                playSystemSound(true);
+
+                // 設定反饋內容
+                feedbackArea.className = "p-4 rounded-2xl mb-6 text-center bg-green-50 border-2 border-green-300";
+                feedbackIcon.textContent = "🎉";
+                feedbackTitle.textContent = "答對了！太棒了！";
+                feedbackTitle.className = "font-black text-xl text-green-700";
+            } else {
+                // 選錯樣式
+                applyWrongStyle(selectedBtn);
+                applyCorrectStyle(otherBtn); // 標示正確答案
+
+                // 播放錯的提示聲
+                playSystemSound(false);
+
+                // 設定反饋內容
+                feedbackArea.className = "p-4 rounded-2xl mb-6 text-center bg-red-50 border-2 border-red-300";
+                feedbackIcon.textContent = "💡";
+                feedbackTitle.textContent = "再接再厲！正確答案是：" + q.options[q.correct];
+                feedbackTitle.className = "font-black text-xl text-red-700";
+            }
+
+            feedbackDesc.textContent = q.desc;
+            feedbackArea.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+
+            // 朗讀解答反饋
+            if (ttsEnabled) {
+                const feedbackSpeakText = (isCorrect ? "答對了！太棒了！" : "再接再厲！") + q.desc;
+                speakText(feedbackSpeakText);
+            }
+        }
+
+        // 套用對與錯的按鈕樣式
+        function applyCorrectStyle(btn) {
+            btn.classList.remove('bg-white', 'hover:bg-amber-50', 'border-amber-200');
+            btn.classList.add('bg-green-100', 'border-green-500', 'text-green-900');
+            const badge = btn.querySelector('span');
+            badge.classList.remove('bg-amber-100', 'text-amber-800', 'border-amber-300');
+            badge.classList.add('bg-green-500', 'text-white', 'border-green-600');
+        }
+
+        function applyWrongStyle(btn) {
+            btn.classList.remove('bg-white', 'hover:bg-amber-50', 'border-amber-200');
+            btn.classList.add('bg-red-100', 'border-red-400', 'text-red-900');
+            const badge = btn.querySelector('span');
+            badge.classList.remove('bg-amber-100', 'text-amber-800', 'border-amber-300');
+            badge.classList.add('bg-red-500', 'text-white', 'border-red-600');
+        }
+
+        // 下一題按鈕點擊
+        nextBtn.addEventListener('click', () => {
+            currentIdx++;
+            if (currentIdx < questions.length) {
+                loadQuestion();
+            } else {
+                showCertificate();
+            }
+        });
+
+        // 顯示證書
+        function showCertificate() {
+            gameScreen.classList.add('hidden');
+            certScreen.classList.remove('hidden');
+            topBar.classList.add('hidden'); // 隱藏朗讀按鈕，讓證書更乾淨
+            window.speechSynthesis.cancel(); // 停止語音
+
+            // 填寫姓名與對題數
+            certPlayerName.textContent = playerName;
+            displayName.textContent = playerName;
+            certCorrectCount.textContent = score;
+
+            // 判定獎牌等級 (10題: 金, 8-9題: 銀, 6-7題: 銅, 5以下: 參與)
+            let rankTitle = "";
+            let levelText = "";
+            let badgeSvg = "";
+
+            if (score === 10) {
+                rankTitle = "文化小傳承人";
+                levelText = "金獎";
+                // 金章 SVG
+                badgeSvg = `
+                    <svg viewBox="0 0 100 100" class="w-20 h-20">
+                        <circle cx="50" cy="50" r="40" fill="#FBBF24" stroke="#D97706" stroke-width="4"/>
+                        <circle cx="50" cy="50" r="32" fill="#FCD34D"/>
+                        <polygon points="50,25 57,40 74,40 60,50 65,67 50,57 35,67 40,50 26,40 43,40" fill="#DC2626"/>
+                        <text x="50" y="85" font-size="12" fill="#78350F" font-weight="black" text-anchor="middle">GOLD</text>
+                    </svg>
+                `;
+            } else if (score >= 8) {
+                rankTitle = "文化小博通";
+                levelText = "銀獎";
+                // 銀章 SVG
+                badgeSvg = `
+                    <svg viewBox="0 0 100 100" class="w-20 h-20">
+                        <circle cx="50" cy="50" r="40" fill="#9CA3AF" stroke="#4B5563" stroke-width="4"/>
+                        <circle cx="50" cy="50" r="32" fill="#D1D5DB"/>
+                        <polygon points="50,25 57,40 74,40 60,50 65,67 50,57 35,67 40,50 26,40 43,40" fill="#1F2937"/>
+                        <text x="50" y="85" font-size="11" fill="#111827" font-weight="black" text-anchor="middle">SILVER</text>
+                    </svg>
+                `;
+            } else if (score >= 6) {
+                rankTitle = "文化小達人";
+                levelText = "銅獎";
+                // 銅章 SVG
+                badgeSvg = `
+                    <svg viewBox="0 0 100 100" class="w-20 h-20">
+                        <circle cx="50" cy="50" r="40" fill="#B45309" stroke="#78350F" stroke-width="4"/>
+                        <circle cx="50" cy="50" r="32" fill="#D97706"/>
+                        <polygon points="50,25 57,40 74,40 60,50 65,67 50,57 35,67 40,50 26,40 43,40" fill="#FCD34D"/>
+                        <text x="50" y="85" font-size="11" fill="#FFFFFF" font-weight="black" text-anchor="middle">BRONZE</text>
+                    </svg>
+                `;
+            } else {
+                rankTitle = "文化小學徒";
+                levelText = "參與證書";
+                // 參與章 SVG
+                badgeSvg = `
+                    <svg viewBox="0 0 100 100" class="w-20 h-20">
+                        <circle cx="50" cy="50" r="40" fill="#6B7280" stroke="#374151" stroke-width="4"/>
+                        <circle cx="50" cy="50" r="32" fill="#9CA3AF"/>
+                        <text x="50" y="48" font-size="24" fill="#FFFFFF" font-weight="black" text-anchor="middle">📜</text>
+                        <text x="50" y="80" font-size="10" fill="#FFFFFF" font-weight="black" text-anchor="middle">CERT</text>
+                    </svg>
+                `;
+            }
+
+            certRankTitle.textContent = rankTitle;
+            certLevel.textContent = levelText;
+            certBadge.innerHTML = badgeSvg;
+
+            // 日期格式化
+            const today = new Date();
+            certDate.textContent = `${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日`;
+
+            // 發放最終喝采語音
+            if (ttsEnabled) {
+                setTimeout(() => {
+                    speakText(`恭喜 ${playerName}！你獲得了 ${levelText}！真棒！`);
+                }, 500);
+            }
+        }
+
+        // 列印證書 (會跳出列印視窗，可以選擇存為 PDF)
+        function printCertificate() {
+            window.print();
+        }
+
+        // 重新開始
+        function restartGame() {
+            certScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            playerNameInput.value = "";
+        }
+
+        // 語音播放輔助函數 (TTS 廣東話優化版)
+        function speakText(text) {
+            if (!ttsEnabled) return;
+            // 先停止前一通朗讀避免重疊
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = "zh-HK"; // 設定標準為香港廣東話
+            
+            // 獲取系統所有語音清單
+            const voices = window.speechSynthesis.getVoices();
+            
+            // 優先尋找精準的廣東話 (Cantonese/zh-HK) 語音包
+            let cantoneseVoice = voices.find(v => 
+                v.lang === "zh-HK" || 
+                v.lang.toLowerCase() === "zh-hk" ||
+                v.name.toLowerCase().includes("cantonese") ||
+                v.name.toLowerCase().includes("hong kong") ||
+                v.name.toLowerCase().includes("sin-ji") // 蘋果常用的廣東話語音「雅麗/善芝」
+            );
+
+            // 如果找不到廣東話，則退而求其次尋找一般中文
+            if (!cantoneseVoice) {
+                cantoneseVoice = voices.find(v => v.lang.includes("zh"));
+            }
+            
+            if (cantoneseVoice) {
+                utterance.voice = cantoneseVoice;
+            }
+            
+            utterance.rate = 0.9; // 稍微調慢語速，讓小學生聽得更清楚
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 朗讀當前題目與選項
+        function speakCurrentQuestion() {
+            const q = questions[currentIdx];
+            const textToSpeak = `${q.category}。題目：${q.text}。選項 A：${q.options.A}。選項 B：${q.options.B}。`;
+            speakText(textToSpeak);
+        }
+
+        // 模擬簡單音效 (使用 Web Audio API)
+        function playSystemSound(isCorrect) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                if (isCorrect) {
+                    // 正確音效：兩個連續上揚的嗶聲
+                    const osc1 = audioCtx.createOscillator();
+                    const gain1 = audioCtx.createGain();
+                    osc1.connect(gain1);
+                    gain1.connect(audioCtx.destination);
+                    
+                    osc1.type = 'sine';
+                    osc1.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    gain1.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    
+                    osc1.start();
+                    osc1.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                    
+                    gain1.gain.setValueAtTime(0.1, audioCtx.currentTime + 0.1);
+                    gain1.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc1.stop(audioCtx.currentTime + 0.3);
+                } else {
+                    // 錯誤音效：一個低沉下降的嘟聲
+                    const osc2 = audioCtx.createOscillator();
+                    const gain2 = audioCtx.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(audioCtx.destination);
+                    
+                    osc2.type = 'triangle';
+                    osc2.frequency.setValueAtTime(220, audioCtx.currentTime); // A3
+                    gain2.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    
+                    osc2.start();
+                    osc2.frequency.exponentialRampToValueAtTime(147, audioCtx.currentTime + 0.3); // D3
+                    gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc2.stop(audioCtx.currentTime + 0.3);
+                }
+            } catch (e) {
+                // 忽略安全政策阻擋音訊播放
+            }
+        }
+
+        // 確保在語音清單加載完畢後，初始化 TTS (解決 Chrome 的非同步加載問題)
+        if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = () => {};
+        }
+    </script>
+</body>
+</html>
